@@ -141,9 +141,13 @@ export default function App() {
     setExporting(format)
     setStatusError('')
     try {
-      const mod = await import('./utils/exporters')
-      if (format === 'pdf') await mod.exportPdf(data)
-      else await mod.exportDocx(data)
+      if (format === 'pdf') {
+        const { exportPdf } = await import('./utils/exportPdf')
+        await exportPdf(data)
+      } else {
+        const { exportDocx } = await import('./utils/exportDocx')
+        await exportDocx(data)
+      }
     } catch (err) {
       setStatusError(
         `Could not export ${format.toUpperCase()}. ${err?.message || 'Please try again.'}`
