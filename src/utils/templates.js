@@ -345,3 +345,10 @@ export const contactLine = contact =>
   [contact?.phone, contact?.email, contact?.location, contact?.linkedin, contact?.portfolio]
     .filter(Boolean)
     .join(' | ')
+
+export const safeName = name => {
+  const parts = (name || 'Resume').trim().split(/\s+/).filter(Boolean)
+  const first = parts[0] || 'Resume'
+  const last = parts.length > 1 ? parts[parts.length - 1] : 'Resume'
+  return `${first}_${last}_Resume`.replace(/[^a-z0-9_-]/gi, '') || 'Resume'
+}
