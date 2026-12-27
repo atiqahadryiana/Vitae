@@ -1,42 +1,46 @@
 :root {
   font-family: Arial, Helvetica, sans-serif;
   color-scheme: light;
-  --page: #f4f3ee;
-  --surface: #fbfaf7;
-  --surface-2: #ecebe5;
+  --page: #f6f1eb;
+  --surface: #fcfaf7;
+  --surface-2: #ede4da;
   --paper: #ffffff;
-  --text: #1c211d;
-  --muted: #525954;
-  --line: #d9dbd5;
-  --accent: #226342;
-  --accent-hover: #194e33;
-  --accent-tint: #e2eee6;
+  --text: #2a211d;
+  --muted: #63544b;
+  --line: #ddd2c6;
+  --grid-line: rgba(140, 90, 70, 0.11);
+  --accent: #8c5a46;
+  --accent-strong: #734736;
+  --accent-hover: #734736;
+  --accent-tint: #f1e4dc;
   --on-accent: #ffffff;
   --danger: #a33b35;
   --danger-tint: #f9e6e4;
   --warning: #8b5f17;
-  --shadow: 0 1px 2px rgba(20, 25, 22, 0.06), 0 10px 28px rgba(20, 25, 22, 0.08);
-  --input-radius: 6px;
-  --card-radius: 10px;
+  --shadow: 0 1px 2px rgba(42, 33, 29, 0.05), 0 14px 34px rgba(84, 58, 45, 0.09);
+  --input-radius: 8px;
+  --card-radius: 12px;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #141815;
-  --surface: #1b201c;
-  --surface-2: #232a25;
+  --page: #171311;
+  --surface: #201a17;
+  --surface-2: #2a221e;
   --paper: #ffffff;
-  --text: #edf0ed;
-  --muted: #a6aea8;
-  --line: #323a34;
-  --accent: #79c696;
-  --accent-hover: #91d8aa;
-  --accent-tint: #203a2a;
-  --on-accent: #141815;
+  --text: #f4ede7;
+  --muted: #bfb0a5;
+  --line: #3d322c;
+  --grid-line: rgba(217, 169, 147, 0.09);
+  --accent: #d9a993;
+  --accent-strong: #d9a993;
+  --accent-hover: #e6bea9;
+  --accent-tint: #342620;
+  --on-accent: #171311;
   --danger: #f0948b;
   --danger-tint: #3a1f1d;
   --warning: #e4b45f;
-  --shadow: none;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -87,10 +91,18 @@ button {
 .app-shell {
   min-height: 100dvh;
   height: 100dvh;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   max-width: 100%;
+}
+
+.topbar,
+.privacy-strip,
+.error-banner,
+.mobile-tabs,
+.site-footer {
+  flex: 0 0 auto;
 }
 
 /* Header & top strips */
@@ -179,7 +191,7 @@ button {
   justify-content: center;
   gap: 7px;
   background: var(--accent-tint);
-  color: var(--accent);
+  color: var(--accent-strong);
   font-size: 12px;
   text-align: center;
   border-bottom: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
@@ -216,6 +228,7 @@ button {
 
 /* Main workspace */
 .workspace {
+  flex: 1 1 0;
   display: grid;
   grid-template-columns: minmax(380px, 44%) minmax(460px, 56%);
   min-height: 0;
@@ -269,7 +282,9 @@ button {
 .steps {
   padding: 16px 8px;
   border-right: 1px solid var(--line);
-  background: color-mix(in oklab, var(--surface-2) 48%, var(--surface));
+  background-color: color-mix(in oklab, var(--surface-2) 48%, var(--surface));
+  background-image: radial-gradient(var(--grid-line) 1px, transparent 1px);
+  background-size: 14px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -303,7 +318,7 @@ button {
 
 .steps button.active {
   background: var(--accent-tint);
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 700;
 }
 
@@ -789,16 +804,23 @@ select:focus-visible {
 }
 
 .template-card.is-selected strong {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 /* Scaled A4 multi-page preview */
 .paper-stage {
   position: relative;
-  padding: 16px 20px 24px;
+  padding: 18px 20px 28px;
   overflow: hidden;
   width: 100%;
   min-width: 0;
+  background-color: var(--page);
+  background-image:
+    radial-gradient(ellipse at top, color-mix(in oklab, var(--accent) 9%, transparent) 0%, transparent 62%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-position: 0 0, -1px -1px, -1px -1px;
 }
 
 .page-count-bar {
@@ -1156,7 +1178,10 @@ select:focus-visible {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
-    grid-template-rows: auto auto auto auto 1fr auto;
+  }
+
+  .workspace {
+    flex: 1 0 auto;
   }
 
   .mobile-tabs {
