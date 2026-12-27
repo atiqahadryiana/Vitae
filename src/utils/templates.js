@@ -28,23 +28,61 @@ export const TEMPLATES = [
 ]
 
 const VALID_TEMPLATES = new Set(TEMPLATES.map(t => t.id))
-export const VALID_FONTS = ['Arial', 'Calibri', 'Times New Roman', 'Georgia']
+export const FONT_OPTIONS = [
+  // Sans-serif
+  { id: 'Arial', label: 'Arial', css: 'Arial, Helvetica, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Calibri', label: 'Calibri', css: 'Calibri, Arial, Helvetica, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Helvetica', label: 'Helvetica', css: 'Helvetica, Arial, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Verdana', label: 'Verdana', css: 'Verdana, Geneva, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Tahoma', label: 'Tahoma', css: 'Tahoma, Geneva, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Trebuchet MS', label: 'Trebuchet MS', css: '"Trebuchet MS", Helvetica, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Segoe UI', label: 'Segoe UI', css: '"Segoe UI", Arial, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Aptos', label: 'Aptos', css: 'Aptos, Calibri, Arial, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Lato', label: 'Lato', css: 'Lato, Arial, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  { id: 'Open Sans', label: 'Open Sans', css: '"Open Sans", Arial, sans-serif', pdf: 'helvetica', group: 'Sans-serif' },
+  // Serif
+  { id: 'Times New Roman', label: 'Times New Roman', css: '"Times New Roman", Times, serif', pdf: 'times', group: 'Serif' },
+  { id: 'Georgia', label: 'Georgia', css: 'Georgia, "Times New Roman", serif', pdf: 'times', group: 'Serif' },
+  { id: 'Garamond', label: 'Garamond', css: 'Garamond, "Times New Roman", serif', pdf: 'times', group: 'Serif' },
+  { id: 'Cambria', label: 'Cambria', css: 'Cambria, Georgia, serif', pdf: 'times', group: 'Serif' },
+  { id: 'Palatino Linotype', label: 'Palatino Linotype', css: '"Palatino Linotype", "Book Antiqua", Palatino, serif', pdf: 'times', group: 'Serif' },
+  { id: 'Book Antiqua', label: 'Book Antiqua', css: '"Book Antiqua", Palatino, serif', pdf: 'times', group: 'Serif' },
+  { id: 'Merriweather', label: 'Merriweather', css: 'Merriweather, Georgia, serif', pdf: 'times', group: 'Serif' },
+  { id: 'Baskerville', label: 'Baskerville', css: 'Baskerville, "Times New Roman", serif', pdf: 'times', group: 'Serif' },
+  { id: 'Century Schoolbook', label: 'Century Schoolbook', css: '"Century Schoolbook", Georgia, serif', pdf: 'times', group: 'Serif' },
+  // Monospace
+  { id: 'Courier New', label: 'Courier New', css: '"Courier New", Courier, monospace', pdf: 'courier', group: 'Monospace' },
+  { id: 'Consolas', label: 'Consolas', css: 'Consolas, "Courier New", monospace', pdf: 'courier', group: 'Monospace' },
+  { id: 'Lucida Console', label: 'Lucida Console', css: '"Lucida Console", "Courier New", monospace', pdf: 'courier', group: 'Monospace' }
+]
+
+const FONT_MAP = new Map(FONT_OPTIONS.map(f => [f.id, f]))
+
+export const VALID_FONTS = FONT_OPTIONS.map(f => f.id)
+export const FONT_SIZES = ['default', '8', '8.5', '9', '9.5', '10', '10.5', '11', '12']
 export const VALID_SPACING = ['compact', 'balanced', 'relaxed']
 
 const densityFor = spacing =>
   spacing === 'compact' ? 0.9 : spacing === 'relaxed' ? 1.15 : 1
 
-const resolvePdfFont = (template, font) => {
-  if (template === 'academic') return 'times'
-  return font === 'Times New Roman' || font === 'Georgia' ? 'times' : 'helvetica'
-}
+const resolveFontOption = font => FONT_MAP.get(font) || FONT_MAP.get('Arial')
 
-const resolveCssFont = (template, font) => {
-  if (template === 'academic') return '"Times New Roman", Times, serif'
-  if (font === 'Times New Roman') return '"Times New Roman", Times, serif'
-  if (font === 'Georgia') return 'Georgia, "Times New Roman", serif'
-  if (font === 'Calibri') return 'Calibri, Arial, Helvetica, sans-serif'
-  return 'Arial, Helvetica, sans-serif'
+const applyFontSize = (spec, fontSize) => {
+  if (!fontSize || fontSize === 'default') return spec
+  const parsed = Number(fontSize)
+  if (!Number.isFinite(parsed) || parsed < 7 || parsed > 14) return spec
+  const delta = parsed - spec.bodySize
+  const clamp = (val, min, max) => Number(Math.min(max, Math.max(min, val)).toFixed(2))
+  return {
+    ...spec,
+    fontSize: String(fontSize),
+    bodySize: parsed,
+    metaSize: clamp(spec.metaSize + delta * 0.85, 6.8, 12.5),
+    contactSize: clamp(spec.contactSize + delta * 0.8, 6.8, 12),
+    sectionHeadingSize: clamp(spec.sectionHeadingSize + delta * 0.9, 8, 14),
+    titleSize: clamp(spec.titleSize + delta * 0.85, 8, 15),
+    nameSize: clamp(spec.nameSize + delta * 1.1, 13, 24)
+  }
 }
 
 /**
@@ -53,17 +91,20 @@ const resolveCssFont = (template, font) => {
  */
 export const getTemplateSpec = (settings = {}) => {
   const template = VALID_TEMPLATES.has(settings.template) ? settings.template : 'classic'
-  const font = VALID_FONTS.includes(settings.font) ? settings.font : 'Arial'
+  const font = VALID_FONTS.includes(settings.font) ? settings.font : template === 'academic' ? 'Times New Roman' : 'Arial'
+  const fontOption = resolveFontOption(font)
   const spacing = VALID_SPACING.includes(settings.spacing) ? settings.spacing : 'balanced'
+  const fontSize = FONT_SIZES.includes(String(settings.fontSize || 'default')) ? String(settings.fontSize || 'default') : 'default'
   const density = densityFor(spacing)
 
   const base = {
     template,
     font,
+    fontSize,
     spacing,
     density,
-    pdfFont: resolvePdfFont(template, font),
-    cssFont: resolveCssFont(template, font),
+    pdfFont: fontOption.pdf,
+    cssFont: fontOption.css,
     pageWidth: A4_PT.width,
     pageHeight: A4_PT.height,
     lineHeight: Number((1.35 * (spacing === 'compact' ? 0.95 : spacing === 'relaxed' ? 1.08 : 1)).toFixed(2)),
@@ -72,7 +113,7 @@ export const getTemplateSpec = (settings = {}) => {
   }
 
   if (template === 'modern') {
-    return {
+    return applyFontSize({
       ...base,
       marginX: 46,
       marginY: 44,
@@ -112,11 +153,11 @@ export const getTemplateSpec = (settings = {}) => {
       experienceHeading: 'WORK EXPERIENCE',
       skillsHeading: 'SKILLS',
       sectionOrder: ['SUMMARY', 'WORK EXPERIENCE', 'EDUCATION', 'SKILLS', 'PROJECTS', 'CERTIFICATIONS', 'AWARDS', 'LANGUAGES', 'VOLUNTEER WORK']
-    }
+    }, fontSize)
   }
 
   if (template === 'compact') {
-    return {
+    return applyFontSize({
       ...base,
       marginX: 38,
       marginY: 34,
@@ -156,11 +197,11 @@ export const getTemplateSpec = (settings = {}) => {
       experienceHeading: 'WORK EXPERIENCE',
       skillsHeading: 'SKILLS',
       sectionOrder: ['SUMMARY', 'WORK EXPERIENCE', 'EDUCATION', 'SKILLS', 'PROJECTS', 'CERTIFICATIONS', 'AWARDS', 'LANGUAGES', 'VOLUNTEER WORK']
-    }
+    }, fontSize)
   }
 
   if (template === 'academic') {
-    return {
+    return applyFontSize({
       ...base,
       marginX: 46,
       marginY: 40,
@@ -200,11 +241,11 @@ export const getTemplateSpec = (settings = {}) => {
       experienceHeading: 'RELEVANT EXPERIENCE',
       skillsHeading: 'TECHNICAL SKILLS',
       sectionOrder: ['EDUCATION', 'TECHNICAL SKILLS', 'RELEVANT EXPERIENCE', 'PROJECTS', 'CERTIFICATIONS', 'AWARDS', 'LANGUAGES', 'VOLUNTEER WORK', 'SUMMARY']
-    }
+    }, fontSize)
   }
 
   // classic (default)
-  return {
+  return applyFontSize({
     ...base,
     marginX: 50,
     marginY: 48,
@@ -244,7 +285,7 @@ export const getTemplateSpec = (settings = {}) => {
     experienceHeading: 'WORK EXPERIENCE',
     skillsHeading: 'SKILLS',
     sectionOrder: ['SUMMARY', 'WORK EXPERIENCE', 'EDUCATION', 'SKILLS', 'CERTIFICATIONS', 'PROJECTS', 'AWARDS', 'LANGUAGES', 'VOLUNTEER WORK']
-  }
+  }, fontSize)
 }
 
 export const buildSections = (d, spec = getTemplateSpec(d?.settings)) => {

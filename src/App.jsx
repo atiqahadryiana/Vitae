@@ -4,7 +4,7 @@ import { emptyData, exampleData, optionalDefinitions, uid } from './data'
 import { AddButton, BulletEditor, EntryActions, Field, TextArea } from './components/Fields'
 import ResumePreview from './components/ResumePreview'
 import Insights from './components/Insights'
-import { TEMPLATES, VALID_FONTS, VALID_SPACING } from './utils/templates'
+import { FONT_OPTIONS, FONT_SIZES, TEMPLATES, VALID_SPACING } from './utils/templates'
 import {
   STORAGE_KEY,
   THEME_KEY,
@@ -70,18 +70,38 @@ export default function App() {
     }
   }, [theme])
 
-  const progress = useMemo(() => {
-    const complete = [
-      data.contact.name && data.contact.email && data.contact.phone,
+  const stepDone = useMemo(
+    () => [
+      Boolean(data.contact.name && data.contact.email && data.contact.phone),
       data.summary.length >= 80,
-      data.experience.length,
-      data.education.length,
-      data.skills.some(s => s.tags.length),
-      true,
-      data.jobDescription
-    ].filter(Boolean).length
+      data.experience.length > 0,
+      data.education.length > 0,
+      data.skills.some(s => s.tags.length > 0),
+      data.certifications.length > 0 ||
+        data.projects.length > 0 ||
+        data.awards.length > 0 ||
+        data.languages.length > 0 ||
+        data.volunteer.length > 0,
+      Boolean(data.jobDescription)
+    ],
+    [data]
+  )
+
+  const progress = useMemo(() => {
+    const requiredDone = stepDone.filter((_, i) => i !== 5).filter(Boolean).length
+    const complete = requiredDone + 1
     return Math.round((complete / 7) * 100)
-  }, [data])
+  }, [stepDone])
+
+  const isEmptyResume = useMemo(
+    () =>
+      !data.contact.name &&
+      !data.summary &&
+      data.experience.length === 0 &&
+      data.education.length === 0 &&
+      !data.skills.some(s => s.tags.length > 0),
+    [data]
+  )
 
   const move = (key, i, dir) =>
     setData(prev => {
@@ -590,23 +610,27 @@ export default function App() {
           </div>
 
           <nav className="steps" aria-label="Resume sections">
-            {steps.map((label, i) => (
-              <button
-                type="button"
-                key={label}
-                className={section === sectionKeys[i] ? 'active' : ''}
-                aria-current={section === sectionKeys[i] ? 'step' : undefined}
-                onClick={() => setSection(sectionKeys[i])}
-              >
-                <span>{i + 1}</span>
-                {label}
-                <ChevronRight size={15} aria-hidden="true" />
-              </button>
-            ))}
+            {steps.map((label, i) => {
+              const isActive = section === sectionKeys[i]
+              const isDone = stepDone[i]
+              return (
+                <button
+                  type="button"
+                  key={label}
+                  className={`${isActive ? 'active' : ''} ${isDone ? 'is-done' : ''}`.trim()}
+                  aria-current={isActive ? 'step' : undefined}
+                  onClick={() => setSection(sectionKeys[i])}
+                >
+                  <span>{isDone && !isActive ? <Check size={12} aria-hidden="true" /> : i + 1}</span>
+                  {label}
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              )
+            })}
           </nav>
 
           <div className="form-panel">
-            {renderSection()}
+            <div className="form-body">{renderSection()}</div>
             <div className="section-nav">
               <button
                 type="button"
@@ -618,6 +642,9 @@ export default function App() {
               >
                 Previous
               </button>
+              <span className="step-indicator" aria-hidden="true">
+                Step {sectionKeys.indexOf(section) + 1} of {sectionKeys.length}
+              </span>
               <button
                 type="button"
                 className="primary-button"
@@ -639,13 +666,19 @@ export default function App() {
         >
           <div className="preview-toolbar">
             <div className="style-controls">
-              <Select
-                label="Font"
+              <FontSelect
                 value={data.settings.font}
                 onChange={v => update(['settings', 'font'], v)}
-                options={VALID_FONTS.map(x => [x, x])}
               />
               <Select
+                id="resume-font-size"
+                label="Size"
+                value={String(data.settings.fontSize || 'default')}
+                onChange={v => update(['settings', 'fontSize'], v)}
+                options={FONT_SIZES.map(x => [x, x === 'default' ? 'Auto' : `${x} pt`])}
+              />
+              <Select
+                id="resume-spacing"
                 label="Spacing"
                 value={data.settings.spacing}
                 onChange={v => update(['settings', 'spacing'], v)}
@@ -694,12 +727,32 @@ export default function App() {
                   className={`template-card ${selected ? 'is-selected' : ''}`}
                   onClick={() => update(['settings', 'template'], t.id)}
                 >
-                  <strong>{t.label}</strong>
+                  <div className="template-card-head">
+                    <strong>{t.label}</strong>
+                    {selected && <Check size={13} aria-hidden="true" />}
+                  </div>
                   <span>{t.description}</span>
                 </button>
               )
             })}
           </div>
+
+          {isEmptyResume && (
+            <div className="quickstart-banner">
+              <div>
+                <strong>Start faster with a sample resume</strong>
+                <span>Preview how sections, keywords, and A4 pages look before typing your own.</span>
+              </div>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setData(exampleData())}
+              >
+                <FileDown size={15} aria-hidden="true" />
+                Try sample
+              </button>
+            </div>
+          )}
 
           <ResumePreview data={data} />
 
@@ -781,15 +834,40 @@ function FormSection({ title, intro, children }) {
   )
 }
 
-function Select({ label, value, onChange, options }) {
+function Select({ id, label, value, onChange, options }) {
   return (
-    <label className="compact-select">
+    <label className="compact-select" htmlFor={id}>
       <span>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)}>
+      <select id={id} name={id} value={value} onChange={e => onChange(e.target.value)}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function FontSelect({ value, onChange }) {
+  const groups = ['Sans-serif', 'Serif', 'Monospace']
+  return (
+    <label className="compact-select" htmlFor="resume-font">
+      <span>Font</span>
+      <select
+        id="resume-font"
+        name="resume-font"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+      >
+        {groups.map(group => (
+          <optgroup key={group} label={group}>
+            {FONT_OPTIONS.filter(f => f.group === group).map(f => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </label>

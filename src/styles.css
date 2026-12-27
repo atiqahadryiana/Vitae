@@ -1,42 +1,46 @@
 :root {
   font-family: Arial, Helvetica, sans-serif;
   color-scheme: light;
-  --page: #f4f3ee;
-  --surface: #fbfaf7;
-  --surface-2: #ecebe5;
+  --page: #f6f1eb;
+  --surface: #fcfaf7;
+  --surface-2: #ede4da;
   --paper: #ffffff;
-  --text: #1c211d;
-  --muted: #525954;
-  --line: #d9dbd5;
-  --accent: #226342;
-  --accent-hover: #194e33;
-  --accent-tint: #e2eee6;
+  --text: #2a211d;
+  --muted: #63544b;
+  --line: #ddd2c6;
+  --grid-line: rgba(140, 90, 70, 0.11);
+  --accent: #8c5a46;
+  --accent-strong: #734736;
+  --accent-hover: #734736;
+  --accent-tint: #f1e4dc;
   --on-accent: #ffffff;
   --danger: #a33b35;
   --danger-tint: #f9e6e4;
   --warning: #8b5f17;
-  --shadow: 0 1px 2px rgba(20, 25, 22, 0.06), 0 10px 28px rgba(20, 25, 22, 0.08);
-  --input-radius: 6px;
-  --card-radius: 10px;
+  --shadow: 0 1px 2px rgba(42, 33, 29, 0.05), 0 14px 34px rgba(84, 58, 45, 0.09);
+  --input-radius: 8px;
+  --card-radius: 12px;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #141815;
-  --surface: #1b201c;
-  --surface-2: #232a25;
+  --page: #171311;
+  --surface: #201a17;
+  --surface-2: #2a221e;
   --paper: #ffffff;
-  --text: #edf0ed;
-  --muted: #a6aea8;
-  --line: #323a34;
-  --accent: #79c696;
-  --accent-hover: #91d8aa;
-  --accent-tint: #203a2a;
-  --on-accent: #141815;
+  --text: #f4ede7;
+  --muted: #bfb0a5;
+  --line: #3d322c;
+  --grid-line: rgba(217, 169, 147, 0.09);
+  --accent: #d9a993;
+  --accent-strong: #d9a993;
+  --accent-hover: #e6bea9;
+  --accent-tint: #342620;
+  --on-accent: #171311;
   --danger: #f0948b;
   --danger-tint: #3a1f1d;
   --warning: #e4b45f;
-  --shadow: none;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -87,22 +91,78 @@ button {
 .app-shell {
   min-height: 100dvh;
   height: 100dvh;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   max-width: 100%;
 }
 
+@media (min-width: 1051px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100%;
+  }
+}
+
+.topbar,
+.privacy-strip,
+.error-banner,
+.mobile-tabs,
+.site-footer {
+  flex: 0 0 auto;
+}
+
+/* Warm slim scrollbars for modern studio feel */
+.form-body,
+.preview-pane,
+.steps {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted) 40%, transparent) transparent;
+}
+
+.form-body::-webkit-scrollbar,
+.preview-pane::-webkit-scrollbar,
+.steps::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.form-body::-webkit-scrollbar-track,
+.preview-pane::-webkit-scrollbar-track,
+.steps::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.form-body::-webkit-scrollbar-thumb,
+.preview-pane::-webkit-scrollbar-thumb,
+.steps::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+  border-radius: 99px;
+}
+
+.form-body::-webkit-scrollbar-thumb:hover,
+.preview-pane::-webkit-scrollbar-thumb:hover,
+.steps::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+
 /* Header & top strips */
 .topbar {
-  min-height: 64px;
-  padding: 8px 20px;
+  min-height: 56px;
+  padding: 6px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -172,15 +232,15 @@ button {
 }
 
 .privacy-strip {
-  min-height: 34px;
-  padding: 6px 14px;
+  min-height: 28px;
+  padding: 4px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   background: var(--accent-tint);
-  color: var(--accent);
-  font-size: 12px;
+  color: var(--accent-strong);
+  font-size: 11px;
   text-align: center;
   border-bottom: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
 }
@@ -216,6 +276,7 @@ button {
 
 /* Main workspace */
 .workspace {
+  flex: 1 1 0;
   display: grid;
   grid-template-columns: minmax(380px, 44%) minmax(460px, 56%);
   min-height: 0;
@@ -269,7 +330,9 @@ button {
 .steps {
   padding: 16px 8px;
   border-right: 1px solid var(--line);
-  background: color-mix(in oklab, var(--surface-2) 48%, var(--surface));
+  background-color: color-mix(in oklab, var(--surface-2) 48%, var(--surface));
+  background-image: radial-gradient(var(--grid-line) 1px, transparent 1px);
+  background-size: 14px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -301,9 +364,15 @@ button {
   font-size: 10px;
 }
 
+.steps button.is-done span {
+  background: var(--accent-tint);
+  color: var(--accent-strong);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
 .steps button.active {
   background: var(--accent-tint);
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 700;
 }
 
@@ -314,9 +383,18 @@ button {
 }
 
 .form-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.form-body {
+  flex: 1 1 auto;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px clamp(16px, 2.6vw, 36px) 36px;
+  padding: 22px clamp(16px, 2.4vw, 32px) 24px;
   scrollbar-gutter: stable;
   min-width: 0;
 }
@@ -631,12 +709,22 @@ input:disabled {
 }
 
 .section-nav {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 28px;
-  padding-top: 18px;
+  padding: 10px clamp(16px, 2.4vw, 32px);
   border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.step-indicator {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .primary-button,
@@ -722,6 +810,7 @@ select:focus-visible {
 .style-controls,
 .export-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -756,8 +845,8 @@ select:focus-visible {
 
 .template-card {
   min-height: 44px;
-  padding: 9px 10px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
@@ -765,7 +854,19 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: border-color 120ms ease-out, background 120ms ease-out;
+  transition: border-color 140ms ease-out, background 140ms ease-out, transform 140ms ease-out;
+}
+
+.template-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.template-card-head svg {
+  color: var(--accent-strong);
+  flex: 0 0 auto;
 }
 
 .template-card strong {
@@ -775,7 +876,7 @@ select:focus-visible {
 .template-card span {
   font-size: 10px;
   color: var(--muted);
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .template-card:hover {
@@ -785,19 +886,58 @@ select:focus-visible {
 .template-card.is-selected {
   border-color: var(--accent);
   background: var(--accent-tint);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 .template-card.is-selected strong {
-  color: var(--accent);
+  color: var(--accent-strong);
+}
+
+/* Friendly quick-start prompt for empty resumes */
+.quickstart-banner {
+  margin: 12px 18px 0;
+  padding: 12px 14px;
+  border-radius: var(--card-radius);
+  border: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--line));
+  background: color-mix(in oklab, var(--surface) 88%, var(--accent-tint));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quickstart-banner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quickstart-banner strong {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.quickstart-banner span {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 /* Scaled A4 multi-page preview */
 .paper-stage {
   position: relative;
-  padding: 16px 20px 24px;
+  padding: 18px 20px 28px;
   overflow: hidden;
   width: 100%;
   min-width: 0;
+  background-color: var(--page);
+  background-image:
+    radial-gradient(ellipse at top, color-mix(in oklab, var(--accent) 9%, transparent) 0%, transparent 62%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-position: 0 0, -1px -1px, -1px -1px;
 }
 
 .page-count-bar {
@@ -1155,7 +1295,10 @@ select:focus-visible {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
-    grid-template-rows: auto auto auto auto 1fr auto;
+  }
+
+  .workspace {
+    flex: 1 0 auto;
   }
 
   .mobile-tabs {
@@ -1204,6 +1347,11 @@ select:focus-visible {
 
   .form-panel {
     overflow: visible;
+  }
+
+  .form-body {
+    overflow: visible;
+    padding: 20px 14px 20px;
   }
 
   .preview-toolbar {
@@ -1266,8 +1414,24 @@ select:focus-visible {
     display: none;
   }
 
+  .section-nav {
+    padding: 10px 14px;
+  }
+
+  .step-indicator {
+    display: none;
+  }
+
+  .quickstart-banner {
+    margin: 10px 12px 0;
+  }
+
+  .quickstart-banner .secondary-button {
+    width: 100%;
+  }
+
   .form-panel {
-    padding: 20px 14px 28px;
+    padding: 0;
   }
 
   .form-grid.two,
@@ -1292,7 +1456,7 @@ select:focus-visible {
 
   .style-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
