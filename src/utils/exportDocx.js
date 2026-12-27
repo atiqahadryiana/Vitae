@@ -19,7 +19,7 @@ const hexNoHash = hex => String(hex || '#000000').replace('#', '')
 
 export const buildDocxDocument = d => {
   const spec = getTemplateSpec(d?.settings)
-  const docxFont = spec.template === 'academic' ? 'Times New Roman' : spec.font
+  const docxFont = spec.font
   const align = spec.headerAlign === 'center' ? AlignmentType.CENTER : AlignmentType.LEFT
   const contentWidthTwips = Math.round((spec.pageWidth - spec.marginX * 2) * PT_TO_TWIP)
   const bodySize = Math.round(spec.bodySize * PT_TO_HALF_PT)

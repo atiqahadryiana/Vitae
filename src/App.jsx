@@ -4,7 +4,7 @@ import { emptyData, exampleData, optionalDefinitions, uid } from './data'
 import { AddButton, BulletEditor, EntryActions, Field, TextArea } from './components/Fields'
 import ResumePreview from './components/ResumePreview'
 import Insights from './components/Insights'
-import { TEMPLATES, VALID_FONTS, VALID_SPACING } from './utils/templates'
+import { FONT_OPTIONS, FONT_SIZES, TEMPLATES, VALID_SPACING } from './utils/templates'
 import {
   STORAGE_KEY,
   THEME_KEY,
@@ -639,13 +639,19 @@ export default function App() {
         >
           <div className="preview-toolbar">
             <div className="style-controls">
-              <Select
-                label="Font"
+              <FontSelect
                 value={data.settings.font}
                 onChange={v => update(['settings', 'font'], v)}
-                options={VALID_FONTS.map(x => [x, x])}
               />
               <Select
+                id="resume-font-size"
+                label="Size"
+                value={String(data.settings.fontSize || 'default')}
+                onChange={v => update(['settings', 'fontSize'], v)}
+                options={FONT_SIZES.map(x => [x, x === 'default' ? 'Auto' : `${x} pt`])}
+              />
+              <Select
+                id="resume-spacing"
                 label="Spacing"
                 value={data.settings.spacing}
                 onChange={v => update(['settings', 'spacing'], v)}
@@ -781,15 +787,40 @@ function FormSection({ title, intro, children }) {
   )
 }
 
-function Select({ label, value, onChange, options }) {
+function Select({ id, label, value, onChange, options }) {
   return (
-    <label className="compact-select">
+    <label className="compact-select" htmlFor={id}>
       <span>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)}>
+      <select id={id} name={id} value={value} onChange={e => onChange(e.target.value)}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function FontSelect({ value, onChange }) {
+  const groups = ['Sans-serif', 'Serif', 'Monospace']
+  return (
+    <label className="compact-select" htmlFor="resume-font">
+      <span>Font</span>
+      <select
+        id="resume-font"
+        name="resume-font"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+      >
+        {groups.map(group => (
+          <optgroup key={group} label={group}>
+            {FONT_OPTIONS.filter(f => f.group === group).map(f => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </label>

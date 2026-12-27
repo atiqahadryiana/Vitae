@@ -1,5 +1,5 @@
 import { emptyData, uid } from '../data.js'
-import { TEMPLATES, VALID_FONTS, VALID_SPACING } from './templates.js'
+import { FONT_SIZES, TEMPLATES, VALID_FONTS, VALID_SPACING } from './templates.js'
 
 export const STORAGE_KEY = 'vitae-resume-v1'
 export const THEME_KEY = 'vitae-theme'
@@ -102,6 +102,7 @@ export function normalizeData(raw) {
     settings: {
       template: VALID_TEMPLATE_IDS.has(s.template) ? s.template : base.settings.template,
       font: VALID_FONTS.includes(s.font) ? s.font : base.settings.font,
+      fontSize: FONT_SIZES.includes(String(s.fontSize || 'default')) ? String(s.fontSize || 'default') : 'default',
       spacing: VALID_SPACING.includes(s.spacing) ? s.spacing : base.settings.spacing
     }
   }

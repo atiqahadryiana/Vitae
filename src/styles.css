@@ -722,6 +722,7 @@ select:focus-visible {
 .style-controls,
 .export-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -1292,7 +1293,7 @@ select:focus-visible {
 
   .style-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
