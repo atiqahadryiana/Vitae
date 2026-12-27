@@ -7,7 +7,7 @@ export const extractKeywords = (text = '') => {
   return Object.entries(counts).sort((a,b) => b[1] - a[1]).map(([w]) => w)
 }
 
-export const resumeText = d => [d.summary, ...Object.values(d.contact), ...d.experience.flatMap(x => [x.title,x.company,x.location,...x.bullets]), ...d.education.flatMap(x => Object.values(x)), ...d.skills.flatMap(x => [x.category,...x.tags]), ...['certifications','projects','awards','languages','volunteer'].flatMap(k => d[k].flatMap(x => Object.values(x)))].join(' ')
+export const resumeText = d => [d.summary, d.contact.name, d.contact.title, d.contact.phone, d.contact.email, d.contact.location, d.contact.linkedin, d.contact.portfolio, ...d.experience.flatMap(x => [x.title,x.company,x.location,...x.bullets]), ...d.education.flatMap(x => Object.values(x)), ...d.skills.flatMap(x => [x.category,...x.tags]), ...['certifications','projects','awards','languages','volunteer'].flatMap(k => d[k].flatMap(x => Object.values(x)))].join(' ')
 
 export const atsAnalysis = d => {
   const jd = extractKeywords(d.jobDescription).slice(0, 24)

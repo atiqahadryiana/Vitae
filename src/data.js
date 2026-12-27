@@ -1,34 +1,33 @@
 export const uid = () => Math.random().toString(36).slice(2, 10)
 
 export const emptyData = () => ({
-  contact: { name: '', phone: '', email: '', location: '', linkedin: '', portfolio: '' },
+  contact: { name: '', title: '', phone: '', email: '', location: '', linkedin: '', portfolio: '', portfolioQr: '' },
   summary: '',
   experience: [],
   education: [],
   skills: [{ id: uid(), category: 'Technical', tags: [] }],
   certifications: [], projects: [], awards: [], languages: [], volunteer: [],
   jobDescription: '',
-  settings: { template: 'classic', font: 'Arial', spacing: 'balanced', paper: 'a4' }
+  settings: { template: 'classic', font: 'Arial', spacing: 'balanced' }
 })
 
 export const exampleData = () => ({
-  contact: { name: 'Maya Chen', phone: '+65 9123 4567', email: 'maya.chen@example.com', location: 'Singapore', linkedin: 'linkedin.com/in/mayachen', portfolio: 'mayachen.dev' },
-  summary: 'Product-minded software engineer with 6+ years of experience building reliable web platforms. Skilled at translating customer needs into accessible products and leading cross-functional delivery.',
+  contact: { name: 'Patricia Henderson', title: 'Senior HR Business Partner', phone: '+1 (312) 555-0192', email: 'patricia.henderson@email.com', location: 'Chicago, USA', linkedin: 'linkedin.com/in/patriciahenderson', portfolio: '', portfolioQr: '' },
+  summary: 'Results-driven HR Business Partner with 9 years of experience supporting Fortune 500 organizations. Proven track record in talent acquisition, employee relations, and organizational development. Skilled in HRIS systems, compliance, and driving HR strategy aligned with business objectives.',
   experience: [
-    { id: uid(), title: 'Senior Software Engineer', company: 'Northstar Labs', location: 'Singapore', start: '2022-01', end: '', present: true, bullets: ['Led a 5-person team to rebuild the customer onboarding flow, increasing activation by 28%.', 'Reduced page load time by 42% by introducing code splitting, caching, and performance budgets.', 'Shipped an automated testing pipeline that cut regression defects by 35%.'] },
-    { id: uid(), title: 'Software Engineer', company: 'ParcelWorks', location: 'Singapore', start: '2019-06', end: '2021-12', present: false, bullets: ['Built React dashboards used by 1,200+ logistics operators across Southeast Asia.', 'Partnered with design and support teams to improve task completion rates by 19%.', 'Mentored 3 junior engineers and introduced weekly code review workshops.'] }
+    { id: uid(), title: 'Senior HR Business Partner', company: 'Midwest Financial Group', location: 'Chicago, IL', start: '2019-06', end: '', present: true, bullets: ['Partnered with 6 business units supporting 1,200+ employees on talent planning and workforce strategy.', 'Reduced voluntary turnover by 18% through structured stay-interview programs.', 'Led full-cycle recruiting for 80+ roles annually across finance, compliance, and operations.'] },
+    { id: uid(), title: 'HR Generalist', company: 'Allied Health Systems', location: 'Chicago, IL', start: '2015-03', end: '2019-05', present: false, bullets: ['Managed onboarding, performance reviews, and benefits enrollment for 400 employees.', 'Administered ADP Workforce Now and maintained 100% compliance with FMLA/ADA regulations.'] }
   ],
-  education: [{ id: uid(), degree: 'B.Sc. in Computer Science', institution: 'National University of Singapore', location: 'Singapore', graduation: '2019-05', gpa: '4.6/5.0' }],
+  education: [{ id: uid(), degree: 'Bachelor of Science in Human Resource Management', institution: 'DePaul University', location: 'Chicago, IL', graduation: '2015-05', gpa: '3.7' }],
   skills: [
-    { id: uid(), category: 'Technical', tags: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL'] },
-    { id: uid(), category: 'Tools', tags: ['GitHub Actions', 'AWS', 'Docker', 'Figma'] },
-    { id: uid(), category: 'Languages', tags: ['English', 'Mandarin'] }
+    { id: uid(), category: 'HR Systems', tags: ['ADP Workforce Now', 'Workday HRIS', 'SAP SuccessFactors'] },
+    { id: uid(), category: 'Core', tags: ['Employee Relations', 'Conflict Resolution', 'Strategic Planning', 'Microsoft Excel'] }
   ],
-  certifications: [{ id: uid(), name: 'AWS Certified Developer – Associate', issuer: 'Amazon Web Services', date: '2024-03' }],
-  projects: [{ id: uid(), name: 'Accessibility Toolkit', link: 'github.com/mayachen/a11y-kit', description: 'Created an open-source React library with 600+ monthly downloads.' }],
+  certifications: [{ id: uid(), name: 'SHRM-CP', issuer: 'SHRM', date: '2017-09' }],
+  projects: [],
   awards: [], languages: [], volunteer: [],
-  jobDescription: 'We are seeking a Senior Software Engineer with React, TypeScript, Node.js, AWS, SQL, automated testing, leadership, and accessibility experience. You will lead cross-functional projects, improve web performance, mentor engineers, and build reliable customer-facing products.',
-  settings: { template: 'modern', font: 'Arial', spacing: 'balanced', paper: 'a4' }
+  jobDescription: 'We are seeking a Senior HR Business Partner with experience in talent planning, employee relations, organizational development, HRIS, compliance, recruiting, workforce strategy, and stakeholder partnership.',
+  settings: { template: 'modern', font: 'Arial', spacing: 'balanced' }
 })
 
 export const optionalDefinitions = {
