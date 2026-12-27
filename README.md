@@ -1,90 +1,116 @@
-# Vitae
+<div align="center">
 
-A private, browser-only ATS resume studio with a live multi-page A4 preview, keyword matching, bullet feedback, autosave, and selectable-text PDF and Word exports.
+# 📄 Vitae
 
-## Features
+### Private, browser-only ATS resume studio
 
-- **4 ATS-friendly templates:** `Classic`, `Modern`, `Compact`, and `Academic` — single-column layouts with standard section headings and right-aligned dates where supported. Switching templates never loses data.
-- **22 grouped fonts + size control:** 10 Sans-serif, 9 Serif, and 3 Monospace fonts paired with a font size picker (`Auto`, `8 pt`–`12 pt`) and spacing options (`Compact`, `Balanced`, `Relaxed`). No external font downloads required.
-- **A4 multi-page preview matching PDF:** Live scaled preview (210 × 297 mm) built from a single shared layout spec (`src/utils/templates.js`), showing separate pages, a live page count, and heading keep-with-next protection.
-- **Selectable-text exports (code-split):**
-  - **PDF** via `jsPDF` (`src/utils/exportPdf.js`) — real selectable text, never a screenshot. Optional portfolio QR code image support (PNG, JPEG, WebP).
-  - **Word (`.docx`)** via `docx` (`src/utils/exportDocx.js`) — right-aligned tab stops for dates, clean paragraph structure, and text-only ATS compatibility.
-  - Both exporters are dynamically imported into separate lazy chunks so users only download the format they export.
-- **ATS keyword & resume checks:** Paste a target job description to view match score, matched/missing keywords, bullet action-verb/metric tips, and a readiness checklist.
-- **Privacy-first local storage:** Everything runs in the browser with no backend, accounts, or analytics. Autosave stores data in `localStorage` (`vitae-resume-v1`), migrates legacy `clearcv-*` keys automatically, backs up unreadable data before overwriting, and validates JSON imports before applying them. Export backups as `vitae-resume-data.json`.
-- **Modern nude & grid theme:** Light and dark modes with WCAG AA contrast (`≥ 4.5:1`), responsive layout from 320 px phones to wide desktops (Edit/Preview tabs on narrow screens, `≥ 44×44 px` touch targets), step completion checkmarks, pinned step navigation, and a one-click sample resume loader.
+Build your resume with a live multi-page A4 preview, check it against<br>a job description and export to PDF or Word with selectable text
 
-## Run locally
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-Requires Node.js 18 or newer.
+<br>
+
+[Features](#-features) · [Quick Start](#-getting-started) · [Structure](#-project-structure) · [Deploy](#-deploy) · [Privacy](#-privacy)
+
+</div>
+
+---
+
+## ✨ Features
+
+| | Feature | Highlights |
+|:-:|---|---|
+| 🧾 | **4 ATS-friendly templates** | Classic, Modern, Compact and Academic, single-column; switching never loses data |
+| 🔤 | **22 fonts** | 10 sans-serif, 9 serif, 3 monospace; size `Auto` or `8`–`12 pt`; 3 spacing options; no external font downloads |
+| 👀 | **Live A4 preview** | Matches the PDF, with separate pages, page count and heading keep-with-next |
+| 📤 | **PDF & Word export** | Real selectable text, lazy-loaded exporters, optional portfolio QR code in PDF |
+| 🎯 | **ATS checks** | Keyword match score, bullet action-verb and metric tips, readiness checklist |
+| 💾 | **Autosave & backup** | Saved in your browser, validated JSON import and export |
+| 🎨 | **Nude & grid theme** | Light and dark modes, 320px phones to wide desktops, sample resume loader |
+| ♿ | **Accessibility** | WCAG AA contrast and ≥44×44px touch targets |
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | React |
+| Build tool | Vite |
+| PDF export | `jsPDF` |
+| Word export | `docx` |
+| Storage | `localStorage` |
+
+---
+
+## 🚀 Getting Started
+
+**Prerequisites:** Node.js 18 or newer.
 
 ```bash
-npm install
-npm run dev
+npm install          # install dependencies
+npm run dev          # start the development server
+npm run build        # production build to dist/
+npm run preview      # preview the build
+npm run lint         # lint
 ```
 
-Open the local URL printed by Vite (usually `http://localhost:5173`).
+Open the URL printed by Vite (usually `http://localhost:5173`).
 
-> Avoid opening `dist/index.html` directly via `file://`—ES module paths require a local server.
+> [!WARNING]
+> Don't open `dist/index.html` directly via `file://`. ES module paths require a local server.
 
-For a production build and local preview:
+---
 
-```bash
-npm run build
-npm run preview
-```
+## 🗂 Project Structure
 
-To lint:
-
-```bash
-npm run lint
-```
-
-Production files are written to `dist/`.
-
-## Project structure
+<details>
+<summary><b>Click to expand</b></summary>
 
 ```text
 src/
-├── App.jsx                    # Editor shell, toolbar, template picker, JSON backup & footer
-├── data.js                    # Empty/example resume data & optional section definitions
-├── styles.css                 # Modern warm nude light/dark theme, grid canvas & responsive rules
+├── App.jsx                # Editor shell, toolbar, template picker, backup & footer
+├── data.js                # Empty/example resume data & optional sections
+├── styles.css             # Light/dark theme, grid canvas & responsive rules
 ├── components/
-│   ├── Fields.jsx             # Accessible inputs, entry controls & bullet editor
-│   ├── Insights.jsx           # ATS match ring, keyword grid & resume checklist
-│   └── ResumePreview.jsx      # Scaled multi-page A4 preview using shared layout metrics
+│   ├── Fields.jsx         # Inputs, entry controls & bullet editor
+│   ├── Insights.jsx       # Match ring, keyword grid & checklist
+│   └── ResumePreview.jsx  # Scaled multi-page A4 preview
 └── utils/
-    ├── analysis.js            # Keyword extraction, bullet feedback & checklist logic
-    ├── dates.js               # UTC-safe month & date-range formatting
-    ├── exportDocx.js          # Lazy DOCX generator (A4, right-aligned date tab stops)
-    ├── exportPdf.js           # Lazy jsPDF generator (A4, selectable text, QR support)
-    ├── exporters.js           # Re-export barrel
-    ├── normalize.js           # Schema validation, QR check, legacy key migration & backups
-    └── templates.js           # Shared A4 layout spec, 4 templates, 22 fonts & font sizes
+    ├── analysis.js        # Keywords, bullet feedback & checklist logic
+    ├── dates.js           # UTC-safe date formatting
+    ├── exportDocx.js      # DOCX generator
+    ├── exportPdf.js       # PDF generator with QR support
+    ├── exporters.js       # Re-export barrel
+    ├── normalize.js       # Validation, legacy migration & backups
+    └── templates.js       # Shared layout spec, templates, fonts & sizes
 ```
 
-## Deploy
+</details>
 
-### Vercel
+---
 
-1. Import this repository into Vercel.
-2. Framework preset: **Vite**.
-3. Build command: `npm run build`.
-4. Output directory: `dist`.
-5. Deploy. No environment variables are required.
+## 📦 Deploy
 
-### Netlify
+No server or environment variables are required.
 
-1. Add the repository as a new site.
-2. Build command: `npm run build`.
-3. Publish directory: `dist`.
-4. Deploy. No server or environment variables are required.
+| Setting | Vercel | Netlify |
+|---|---|---|
+| Framework preset | Vite | Not needed |
+| Build command | `npm run build` | `npm run build` |
+| Output / publish directory | `dist` | `dist` |
 
-## Privacy
+---
 
-Resume data is saved locally in your browser and never leaves your device. Use **Export JSON** to back up or move your resume between browsers.
+## 🔒 Privacy
 
-## Author
+> [!IMPORTANT]
+> Resume data is saved locally in your browser and never leaves your device. There is no backend, account or analytics. Use **Export JSON** to back up or move your resume (`vitae-resume-data.json`).
 
-Created by **atiqahadryiana** — [GitHub](https://github.com/atiqahadryiana) · [LinkedIn](https://www.linkedin.com/in/sitinuratiqahadryiana)
+Autosave uses the `vitae-resume-v1` key, migrates legacy `clearcv-*` keys and backs up unreadable data before overwriting it.
+
+---
+
+[GitHub](https://github.com/atiqahadryiana) · [LinkedIn](https://www.linkedin.com/in/sitinuratiqahadryiana)
+
+</div>
